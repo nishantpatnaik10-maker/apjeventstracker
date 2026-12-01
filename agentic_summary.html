@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APJ DemoX: Agentic Upskill Programmes - Executive Summary</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #003d82 0%, #004a99 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a365d 0%, #2d3748 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #0052CC 0%, #003d82 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 82, 204, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .metric-card .number {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .metric-card .label {
+            font-size: 14px;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .charts-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .chart-container {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .chart-container h3 {
+            margin-bottom: 20px;
+            color: #1a365d;
+            font-size: 18px;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+        }
+
+        .nps-container {
+            background: linear-gradient(135deg, #e0f2fe 0%, #cff0ff 100%);
+            padding: 30px;
+            border-radius: 12px;
+            border-left: 5px solid #0096D6;
+            margin-bottom: 40px;
+        }
+
+        .nps-container h3 {
+            color: #003d82;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .nps-score {
+            font-size: 36px;
+            font-weight: 700;
+            color: #0052CC;
+            margin-bottom: 15px;
+        }
+
+        .nps-breakdown {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .nps-stat {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .nps-stat .value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #0096D6;
+        }
+
+        .nps-stat .label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .quotes-section {
+            background: #f0f9ff;
+            padding: 30px;
+            border-radius: 12px;
+            border-left: 5px solid #0096D6;
+            margin-bottom: 40px;
+        }
+
+        .quotes-section h3 {
+            color: #003d82;
+            margin-bottom: 25px;
+            font-size: 18px;
+        }
+
+        .quote {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #0096D6;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .quote:before {
+            content: '"';
+            font-size: 36px;
+            color: #0052CC;
+            font-weight: 700;
+            margin-right: 5px;
+        }
+
+        .table-section {
+            margin-bottom: 40px;
+        }
+
+        .table-section h3 {
+            color: #1a365d;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        thead {
+            background: #0052CC;
+            color: white;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            border-top: 1px solid #e0e0e0;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .highlight {
+            background: #cff0ff;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #003d82;
+        }
+
+        .success {
+            color: #2ecc71;
+            font-weight: 600;
+        }
+
+        .warning {
+            color: #f0a500;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+
+            .nps-breakdown {
+                grid-template-columns: 1fr;
+            }
+
+            .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Agentic Development Session 2 Updates - APAC</h1>
+            <p>August - December 2026</p>
+        </div>
+
+        <div class="content">
+            <!-- Key Metrics -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="number">19</div>
+                    <div class="label">Total Sessions<br><span style="font-size: 12px; font-weight: 400; opacity: 0.9;">Run by DemoX</span></div>
+                </div>
+                <div class="metric-card">
+                    <div class="number">15</div>
+                    <div class="label">Completed</div>
+                </div>
+                <div class="metric-card">
+                    <div class="number">4</div>
+                    <div class="label">Scheduled</div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-section">
+                <div class="chart-container">
+                    <h3>📊 Sessions by Month</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="monthChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h3>🏢 Sessions by Industry</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="industryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NPS Section -->
+            <div class="nps-container">
+                <h3>📈 Participant Feedback Analysis</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center;">
+                    <div class="chart-wrapper" style="height: 280px; display: flex; align-items: center; justify-content: center;">
+                        <svg id="feedbackGauge" viewBox="0 0 300 180" style="max-width: 100%; height: 100%;"></svg>
+                    </div>
+                    <div style="text-align: center;">
+                        <div class="nps-stat" style="margin-bottom: 20px;">
+                            <div class="value" style="font-size: 48px; color: #0096D6;">4.1 / 5</div>
+                            <div class="label" style="font-size: 16px; margin-top: 10px;">Overall Participant Rating</div>
+                        </div>
+                        <div class="nps-stat">
+                            <div class="value" style="font-size: 48px; color: #0096D6;">42</div>
+                            <div class="label" style="font-size: 16px; margin-top: 10px;">Total Responses</div>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 20px; display: flex; justify-content: center; gap: 40px; font-size: 12px;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div style="width: 16px; height: 16px; background: #e74c3c; border-radius: 2px;"></div>
+                        <span><strong>0-2:</strong> Poor</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div style="width: 16px; height: 16px; background: #f39c12; border-radius: 2px;"></div>
+                        <span><strong>2-4:</strong> Moderate</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div style="width: 16px; height: 16px; background: #2ecc71; border-radius: 2px;"></div>
+                        <span><strong>4-5:</strong> Good</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quotes Section -->
+            <div class="quotes-section">
+                <h3>⭐ Great Call-outs from Participants</h3>
+
+                <div class="quote">
+                    <strong style="color: #667eea;">🌟 Nishant & Ankit - BoQ Organization:</strong> "Really excellent session on Pega Agentic AI Development and skill upgrade session. Nishant and Ankit did a fantastic job of explaining the concepts in a clear, structured and practical way."
+                </div>
+
+
+                <div class="quote">
+                    <strong style="color: #667eea;">🌟 DemoX Team Recognition - IP Australia:</strong> "The new interactive model is really a great learning experience. Good job Demo X team."
+                </div>
+
+                <div class="quote">
+                    <strong style="color: #667eea;">🌟 Practical Delivery Excellence - ESV Organization:</strong> "The session was highly interactive, with detailed discussions on AI models, token usage, and unit test generation. The hands-on exercises enabled all participants to gain direct experience with the capabilities. Questions were addressed thoroughly, helping participants better understand the technology."
+                </div>
+
+                <div class="quote">
+                    <strong style="color: #667eea;">🌟 Interactive Excellence - Multiple Organizations:</strong> "The in-depth demonstration of AI assistant working was excellent. The way the session was interactive really helped with engagement. The practical nature and quality demonstrations made the agentic capabilities clear and achievable."
+                </div>
+            </div>
+
+            <!-- Key Insights -->
+            <div class="table-section">
+                <h3>💡 Key Insights</h3>
+                <table>
+                    <tbody>
+                        <tr>
+                            <td style="width: 30%;"><strong>Peak Activity Month</strong></td>
+                            <td>November 2026 with <span class="success">8 sessions</span> (42% of total YTD)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Average Sessions/Month</strong></td>
+                            <td><span class="success">3.8 sessions</span> per month</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Geographic Reach</strong></td>
+                            <td><span class="success">17 - ANZ</span> (Australia & New Zealand) | <span class="success">2 - Asia</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Team Deployment</strong></td>
+                            <td>
+                                <div style="margin: 5px 0;"><strong>Emcee:</strong> <span class="success">Katherine Chen, Yianni Manias</span></div>
+                                <div style="margin: 5px 0;"><strong>Moderator:</strong> <span class="success">Nishant Patnaik, Ankit Sharma</span></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Participant Sentiment</strong></td>
+                            <td>Strong appreciation for <span class="success">hands-on experience, team quality, and interactive delivery</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Key Improvement Areas</strong></td>
+                            <td>
+                                <div style="margin: 8px 0;">
+                                    <span class="warning" style="display: inline-block; margin-right: 8px;">⚡ Presentation Pacing</span> - Some participants found demonstrations moved quickly through complex concepts
+                                </div>
+                                <div style="margin: 8px 0;">
+                                    <span class="warning" style="display: inline-block; margin-right: 8px;">📚 Deeper Code Walkthroughs</span> - Participants requested more detailed code examples and implementation patterns
+                                </div>
+                                <div style="margin: 8px 0;">
+                                    <span class="warning" style="display: inline-block; margin-right: 8px;">🔗 Real-world Use Cases</span> - More industry-specific examples and case studies to relate agentic development to their domains
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+            <!-- Customer Engagement Collage -->
+            <div style="margin: 40px 0; text-align: center;">
+                <h3 style="margin-bottom: 20px; color: #003d82;">🏢 Customer Engagement Sessions</h3>
+                <img src="customer_collage.jpg" alt="Customer Engagement Collage" style="max-width: 100%; height: auto; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);">
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Agentic Development Session 2 Updates - APAC | August - December 2026</p>
+            <p style="margin-top: 10px; font-size: 12px;">Data sourced from internal event management system and participant feedback survey</p>
+        </div>
+    </div>
+
+    <script>
+        // Sessions by Month Chart
+        const monthCtx = document.getElementById('monthChart').getContext('2d');
+        new Chart(monthCtx, {
+            type: 'bar',
+            data: {
+                labels: ['August', 'September', 'October', 'November', 'December'],
+                datasets: [{
+                    label: 'Sessions',
+                    data: [1, 1, 5, 8, 4],
+                    backgroundColor: ['#FFA500', '#FFB347', '#FFC700', '#FFD700', '#FFE55C'],
+                    borderColor: '#333',
+                    borderWidth: 2,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 10,
+                        grid: {
+                            drawBorder: false,
+                            color: 'rgba(0,0,0,0.1)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            drawBorder: false
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        // Sessions by Industry Chart
+        const industryCtx = document.getElementById('industryChart').getContext('2d');
+        new Chart(industryCtx, {
+            type: 'bar',
+            data: {
+                labels: ['State/Local Government', 'Federal Government', 'Finance', 'Enterprise'],
+                datasets: [{
+                    label: 'Sessions',
+                    data: [9, 4, 4, 2],
+                    backgroundColor: ['#0096D6', '#00A8E8', '#0073B1', '#004A7A'],
+                    borderColor: '#333',
+                    borderWidth: 2,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 10,
+                        grid: {
+                            drawBorder: false,
+                            color: 'rgba(0,0,0,0.1)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            drawBorder: false
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        // Feedback Rating Gauge Chart with Needle
+        function drawGauge() {
+            const svg = document.getElementById('feedbackGauge');
+            const rating = 4.1;
+            const maxRating = 5;
+
+            // Clear SVG
+            svg.innerHTML = '';
+
+            // Center coordinates (adjusted for viewBox 0 0 300 180)
+            const cx = 150;
+            const cy = 100;
+            const radius = 80;
+            const innerRadius = 65;
+
+            // Function to create arc path (horizontal orientation)
+            function polarToCartesian(centerX, centerY, radius, angleInDegrees) {
+                const angleInRadians = (angleInDegrees) * Math.PI / 180.0;
+                return {
+                    x: centerX + (radius * Math.cos(angleInRadians)),
+                    y: centerY + (radius * Math.sin(angleInRadians))
+                };
+            }
+
+            function describeArc(x, y, radius, startAngle, endAngle) {
+                const start = polarToCartesian(x, y, radius, endAngle);
+                const end = polarToCartesian(x, y, radius, startAngle);
+                const largeArc = endAngle - startAngle <= 180 ? "0" : "1";
+                const d = [
+                    "M", start.x, start.y,
+                    "A", radius, radius, 0, largeArc, 0, end.x, end.y
+                ].join(" ");
+                return d;
+            }
+
+            // Draw color zones: 0-2 (red), 2-4 (yellow), 4-5 (green) - horizontal
+            const zones = [
+                { start: 180, end: 252, color: '#e74c3c' },     // Red: 0-2
+                { start: 252, end: 324, color: '#f39c12' },   // Yellow: 2-4
+                { start: 324, end: 360, color: '#2ecc71' }   // Green: 4-5
+            ];
+
+            // Draw outer arcs for zones
+            zones.forEach(zone => {
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', describeArc(cx, cy, radius, zone.start, zone.end));
+                path.setAttribute('stroke', zone.color);
+                path.setAttribute('stroke-width', '20');
+                path.setAttribute('fill', 'none');
+                path.setAttribute('stroke-linecap', 'round');
+                svg.appendChild(path);
+            });
+
+            // Draw background arc (horizontal)
+            const bgPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            bgPath.setAttribute('d', describeArc(cx, cy, innerRadius, 180, 360));
+            bgPath.setAttribute('stroke', '#e0e0e0');
+            bgPath.setAttribute('stroke-width', '15');
+            bgPath.setAttribute('fill', 'none');
+            bgPath.setAttribute('stroke-linecap', 'round');
+            svg.appendChild(bgPath);
+
+            // Calculate needle angle (180-360 degrees for 0-5 rating, horizontal)
+            const needleAngle = 180 + (rating / maxRating) * 180;
+            const needleRad = (needleAngle) * Math.PI / 180;
+
+            // Draw needle
+            const needleLength = 90;
+            const needleEnd = {
+                x: cx + needleLength * Math.cos(needleRad),
+                y: cy + needleLength * Math.sin(needleRad)
+            };
+
+            const needle = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            needle.setAttribute('x1', cx);
+            needle.setAttribute('y1', cy);
+            needle.setAttribute('x2', needleEnd.x);
+            needle.setAttribute('y2', needleEnd.y);
+            needle.setAttribute('stroke', '#0096D6');
+            needle.setAttribute('stroke-width', '3');
+            needle.setAttribute('stroke-linecap', 'round');
+            svg.appendChild(needle);
+
+            // Draw center circle
+            const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            circle.setAttribute('cx', cx);
+            circle.setAttribute('cy', cy);
+            circle.setAttribute('r', '8');
+            circle.setAttribute('fill', '#0096D6');
+            svg.appendChild(circle);
+        }
+
+        // Draw gauge when page loads
+        drawGauge();
+    </script>
+</body>
+</html>
