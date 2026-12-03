@@ -288,12 +288,12 @@
     <script>
         // Configuration
         const SHEET_ID = '1wpJSSYoHKKtzVN1e4X4b9pnrTNkVM0rMGBJubGh6xhk';
-        const SHEET_GID = '0'; // State-Local Feedback sheet (need to find correct GID)
+        const SHEET_GID = '440092626'; // State-Local Feedback sheet
 
         // Fetch data from Google Sheet
         async function fetchSheetData() {
-            // Try to fetch from State-Local Feedback sheet
-            const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0`;
+            // Fetch from State-Local Feedback sheet
+            const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID}`;
 
             try {
                 const response = await fetch(url);
