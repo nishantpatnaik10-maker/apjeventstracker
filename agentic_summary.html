@@ -520,13 +520,17 @@
             const metrics = {
                 totalSessions: data.length,
                 completedSessions: data.filter(row => {
-                    if (!row.date) return false;
-                    const sessionDate = new Date(row.date);
+                    if (!row.date || !row.date.trim()) return false;
+                    // Parse date in YYYY-MM-DD format
+                    const [year, month, day] = row.date.trim().split('-');
+                    const sessionDate = new Date(year, month - 1, day);
                     return sessionDate < today;
                 }).length,
                 scheduledSessions: data.filter(row => {
-                    if (!row.date) return false;
-                    const sessionDate = new Date(row.date);
+                    if (!row.date || !row.date.trim()) return false;
+                    // Parse date in YYYY-MM-DD format
+                    const [year, month, day] = row.date.trim().split('-');
+                    const sessionDate = new Date(year, month - 1, day);
                     return sessionDate >= today;
                 }).length,
                 sessionsByMonth: {},
