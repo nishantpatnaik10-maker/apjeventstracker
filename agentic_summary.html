@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>APJ DemoX: Agentic Upskill Programmes - Executive Summary</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
     <style>
         * {
             margin: 0;
@@ -434,21 +435,119 @@
     </div>
 
     <script>
-        // Sessions by Month Chart
-        const monthCtx = document.getElementById('monthChart').getContext('2d');
-        new Chart(monthCtx, {
-            type: 'bar',
-            data: {
-                labels: ['August', 'September', 'October', 'November', 'December'],
-                datasets: [{
-                    label: 'Sessions',
-                    data: [1, 1, 5, 8, 4],
-                    backgroundColor: ['#FFA500', '#FFB347', '#FFC700', '#FFD700', '#FFE55C'],
-                    borderColor: '#333',
-                    borderWidth: 2,
-                    borderRadius: 6
-                }]
-            },
+        // Configuration
+        const SHEET_ID = '1wpJSSYoHKKtzVN1e4X4b9pnrTNkVM0rMGBJubGh6xhk';
+        const SHEET_GID = '0'; // AI Assisted Agentic Development sheet
+
+        // Fetch data from Google Sheet
+        async function fetchSheetData() {
+            const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID}`;
+
+            try {
+                const response = await fetch(url);
+                const csvText = await response.text();
+
+                // Parse CSV
+                return new Promise((resolve) => {
+                    Papa.parse(csvText, {
+                        header: true,
+                        complete: function(results) {
+                            resolve(results.data.filter(row => row.date && row.date.trim())); // Remove empty rows
+                        }
+                    });
+                });
+            } catch (error) {
+                console.error('Error fetching sheet data:', error);
+                return [];
+            }
+        }
+
+        // Calculate metrics from data
+        function calculateMetrics(data) {
+            const metrics = {
+                totalSessions: data.length,
+                completedSessions: data.filter(row => row.status?.toLowerCase() === 'completed').length,
+                scheduledSessions: data.filter(row => row.status?.toLowerCase() === 'scheduled').length,
+                sessionsByMonth: {},
+                sessionsByIndustry: {},
+                feedbackRatings: [],
+                avgRating: 0,
+                npsScore: 0
+            };
+
+            // Count sessions by month
+            data.forEach(row => {
+                if (row.date) {
+                    const date = new Date(row.date);
+                    const month = date.toLocaleString('default', { month: 'long' });
+                    metrics.sessionsByMonth[month] = (metrics.sessionsByMonth[month] || 0) + 1;
+                }
+
+                // Count by industry
+                if (row.industry) {
+                    const industry = row.industry.trim();
+                    metrics.sessionsByIndustry[industry] = (metrics.sessionsByIndustry[industry] || 0) + 1;
+                }
+
+                // Collect feedback ratings
+                if (row.rating && !isNaN(parseFloat(row.rating))) {
+                    metrics.feedbackRatings.push(parseFloat(row.rating));
+                }
+            });
+
+            // Calculate average rating
+            if (metrics.feedbackRatings.length > 0) {
+                metrics.avgRating = (metrics.feedbackRatings.reduce((a, b) => a + b) / metrics.feedbackRatings.length).toFixed(1);
+            }
+
+            // Calculate NPS (9-10: promoters, 7-8: passives, 0-6: detractors)
+            const promoters = metrics.feedbackRatings.filter(r => r >= 9).length;
+            const detractors = metrics.feedbackRatings.filter(r => r <= 6).length;
+            const totalResponses = metrics.feedbackRatings.length;
+            if (totalResponses > 0) {
+                metrics.npsScore = Math.round(((promoters - detractors) / totalResponses) * 100);
+            }
+
+            return metrics;
+        }
+
+        // Update page with live data
+        async function loadLiveData() {
+            const data = await fetchSheetData();
+            const metrics = calculateMetrics(data);
+
+            // Update metric cards
+            document.querySelectorAll('.metric-card .number').forEach((card, index) => {
+                if (index === 0) card.textContent = metrics.totalSessions;
+                if (index === 1) card.textContent = metrics.completedSessions;
+                if (index === 2) card.textContent = metrics.scheduledSessions;
+            });
+
+            // Update timestamp
+            const timestamp = new Date().toLocaleString();
+            const footerP = document.querySelectorAll('.footer p')[1];
+            if (footerP) {
+                footerP.innerHTML = `Data sourced from internal event management system and participant feedback survey<br><small style="opacity: 0.7;">Last updated: ${timestamp}</small>`;
+            }
+
+            // Sessions by Month Chart
+            const monthLabels = ['August', 'September', 'October', 'November', 'December'];
+            const monthData = monthLabels.map(m => metrics.sessionsByMonth[m] || 0);
+
+            const monthCtx = document.getElementById('monthChart').getContext('2d');
+            new Chart(monthCtx, {
+                type: 'bar',
+                data: {
+                    labels: monthLabels,
+                    datasets: [{
+                        label: 'Sessions',
+                        data: monthData,
+                        backgroundColor: ['#FFA500', '#FFB347', '#FFC700', '#FFD700', '#FFE55C'],
+                        borderColor: '#333',
+                        borderWidth: 2,
+                        borderRadius: 6
+                    }]
+                },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
@@ -473,17 +572,20 @@
                     }
                 }
             }
-        });
+            });
 
-        // Sessions by Industry Chart
-        const industryCtx = document.getElementById('industryChart').getContext('2d');
-        new Chart(industryCtx, {
-            type: 'bar',
-            data: {
-                labels: ['State/Local Government', 'Federal Government', 'Finance', 'Enterprise'],
-                datasets: [{
-                    label: 'Sessions',
-                    data: [9, 4, 4, 2],
+            // Sessions by Industry Chart
+            const industryLabels = Object.keys(metrics.sessionsByIndustry);
+            const industryData = Object.values(metrics.sessionsByIndustry);
+
+            const industryCtx = document.getElementById('industryChart').getContext('2d');
+            new Chart(industryCtx, {
+                type: 'bar',
+                data: {
+                    labels: industryLabels,
+                    datasets: [{
+                        label: 'Sessions',
+                        data: industryData,
                     backgroundColor: ['#0096D6', '#00A8E8', '#0073B1', '#004A7A'],
                     borderColor: '#333',
                     borderWidth: 2,
@@ -516,11 +618,10 @@
             }
         });
 
-        // Feedback Rating Gauge Chart with Needle
-        function drawGauge() {
-            const svg = document.getElementById('feedbackGauge');
-            const rating = 4.1;
-            const maxRating = 5;
+            // Feedback Rating Gauge Chart with Needle
+            function drawGauge(rating = 4.1) {
+                const svg = document.getElementById('feedbackGauge');
+                const maxRating = 5;
 
             // Clear SVG
             svg.innerHTML = '';
@@ -606,10 +707,14 @@
             circle.setAttribute('r', '8');
             circle.setAttribute('fill', '#0096D6');
             svg.appendChild(circle);
+            }
+
+            // Draw gauge with dynamic rating
+            drawGauge(parseFloat(metrics.avgRating) || 4.1);
         }
 
-        // Draw gauge when page loads
-        drawGauge();
+        // Load live data when page loads
+        window.addEventListener('DOMContentLoaded', loadLiveData);
     </script>
 </body>
 </html>
