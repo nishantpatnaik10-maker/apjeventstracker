@@ -437,11 +437,12 @@
     <script>
         // Configuration
         const SHEET_ID = '1wpJSSYoHKKtzVN1e4X4b9pnrTNkVM0rMGBJubGh6xhk';
-        const SHEET_GID = '528281695'; // AI Assisted Agentic Development sheet
+        const SHEET_GID_MAIN = '528281695'; // AI Assisted Agentic Development sheet
+        const SHEET_GID_FEEDBACK = '440092626'; // State-Local Feedback sheet
 
         // Fetch data from Google Sheet
         async function fetchSheetData() {
-            const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID}`;
+            const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID_MAIN}`;
 
             try {
                 const response = await fetch(url);
@@ -460,6 +461,55 @@
                 console.error('Error fetching sheet data:', error);
                 return [];
             }
+        }
+
+        // Fetch feedback data from both sheets
+        async function fetchAllFeedback() {
+            const mainFeedbackUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID_MAIN}`;
+            const stateFeedbackUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID_FEEDBACK}`;
+
+            const allRatings = [];
+
+            try {
+                // Fetch main sheet feedback
+                const mainResponse = await fetch(mainFeedbackUrl);
+                const mainCsv = await mainResponse.text();
+                await new Promise((resolve) => {
+                    Papa.parse(mainCsv, {
+                        header: true,
+                        complete: function(results) {
+                            results.data.forEach(row => {
+                                if (row.rating && !isNaN(parseFloat(row.rating))) {
+                                    allRatings.push(parseFloat(row.rating));
+                                }
+                            });
+                            resolve();
+                        }
+                    });
+                });
+
+                // Fetch State/Local feedback
+                const stateResponse = await fetch(stateFeedbackUrl);
+                const stateCsv = await stateResponse.text();
+                await new Promise((resolve) => {
+                    Papa.parse(stateCsv, {
+                        header: true,
+                        complete: function(results) {
+                            results.data.forEach(row => {
+                                const ratingCol = 'How would you rate your session?';
+                                if (row[ratingCol] && !isNaN(parseFloat(row[ratingCol]))) {
+                                    allRatings.push(parseFloat(row[ratingCol]));
+                                }
+                            });
+                            resolve();
+                        }
+                    });
+                });
+            } catch (error) {
+                console.error('Error fetching feedback:', error);
+            }
+
+            return allRatings;
         }
 
         // Calculate metrics from data
@@ -516,6 +566,23 @@
             const data = await fetchSheetData();
             const metrics = calculateMetrics(data);
 
+            // Fetch combined feedback from both sheets
+            const allFeedbackRatings = await fetchAllFeedback();
+
+            // Calculate combined feedback metrics
+            let combinedAvgRating = 4.1;
+            let combinedNps = 0;
+            let totalFeedback = allFeedbackRatings.length;
+
+            if (allFeedbackRatings.length > 0) {
+                combinedAvgRating = (allFeedbackRatings.reduce((a, b) => a + b, 0) / allFeedbackRatings.length).toFixed(2);
+
+                // NPS for 5-point scale: 5=promoter, 3-4=passive, 0-2=detractor
+                const promoters = allFeedbackRatings.filter(r => r === 5).length;
+                const detractors = allFeedbackRatings.filter(r => r < 3).length;
+                combinedNps = ((promoters - detractors) / totalFeedback * 100).toFixed(1);
+            }
+
             // Update metric cards
             document.querySelectorAll('.metric-card .number').forEach((card, index) => {
                 if (index === 0) card.textContent = metrics.totalSessions;
@@ -527,7 +594,7 @@
             const timestamp = new Date().toLocaleString();
             const footerP = document.querySelectorAll('.footer p')[1];
             if (footerP) {
-                footerP.innerHTML = `Data sourced from internal event management system and participant feedback survey<br><small style="opacity: 0.7;">Last updated: ${timestamp}</small>`;
+                footerP.innerHTML = `Data sourced from internal event management system and participant feedback survey (${totalFeedback} responses)<br><small style="opacity: 0.7;">Last updated: ${timestamp}</small>`;
             }
 
             // Sessions by Month Chart
@@ -709,8 +776,8 @@
             svg.appendChild(circle);
             }
 
-            // Draw gauge with dynamic rating
-            drawGauge(parseFloat(metrics.avgRating) || 4.1);
+            // Draw gauge with combined feedback rating (5-point scale)
+            drawGauge(parseFloat(combinedAvgRating) || 4.3);
         }
 
         // Load live data when page loads
