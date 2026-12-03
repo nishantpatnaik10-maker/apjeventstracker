@@ -453,7 +453,13 @@
                     Papa.parse(csvText, {
                         header: true,
                         complete: function(results) {
-                            resolve(results.data.filter(row => row.date && row.date.trim())); // Remove empty rows
+                            const filtered = results.data.filter(row => row.date && row.date.trim());
+                            console.log(`Fetched ${filtered.length} sessions with dates`);
+                            if (filtered.length > 0) {
+                                console.log('First row:', filtered[0]);
+                                console.log('Date field:', filtered[0].date);
+                            }
+                            resolve(filtered);
                         }
                     });
                 });
@@ -516,23 +522,30 @@
         function calculateMetrics(data) {
             const today = new Date();
             today.setHours(0, 0, 0, 0);
+            console.log('Today:', today);
+
+            const completedSessions = data.filter(row => {
+                if (!row.date || !row.date.trim()) return false;
+                // Parse date in YYYY-MM-DD format
+                const [year, month, day] = row.date.trim().split('-');
+                const sessionDate = new Date(year, month - 1, day);
+                const isCompleted = sessionDate < today;
+                console.log(`Session ${row.name}: ${row.date} → ${sessionDate} → ${isCompleted ? 'COMPLETED' : 'SCHEDULED'}`);
+                return isCompleted;
+            }).length;
+
+            const scheduledSessions = data.filter(row => {
+                if (!row.date || !row.date.trim()) return false;
+                // Parse date in YYYY-MM-DD format
+                const [year, month, day] = row.date.trim().split('-');
+                const sessionDate = new Date(year, month - 1, day);
+                return sessionDate >= today;
+            }).length;
 
             const metrics = {
                 totalSessions: data.length,
-                completedSessions: data.filter(row => {
-                    if (!row.date || !row.date.trim()) return false;
-                    // Parse date in YYYY-MM-DD format
-                    const [year, month, day] = row.date.trim().split('-');
-                    const sessionDate = new Date(year, month - 1, day);
-                    return sessionDate < today;
-                }).length,
-                scheduledSessions: data.filter(row => {
-                    if (!row.date || !row.date.trim()) return false;
-                    // Parse date in YYYY-MM-DD format
-                    const [year, month, day] = row.date.trim().split('-');
-                    const sessionDate = new Date(year, month - 1, day);
-                    return sessionDate >= today;
-                }).length,
+                completedSessions: completedSessions,
+                scheduledSessions: scheduledSessions,
                 sessionsByMonth: {},
                 sessionsByIndustry: {},
                 feedbackRatings: [],
