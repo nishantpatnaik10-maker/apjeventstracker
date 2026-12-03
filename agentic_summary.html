@@ -437,7 +437,7 @@
     <script>
         // Configuration
         const SHEET_ID = '1wpJSSYoHKKtzVN1e4X4b9pnrTNkVM0rMGBJubGh6xhk';
-        const SHEET_GID = '0'; // AI Assisted Agentic Development sheet
+        const SHEET_GID = '528281695'; // AI Assisted Agentic Development sheet
 
         // Fetch data from Google Sheet
         async function fetchSheetData() {
@@ -466,8 +466,8 @@
         function calculateMetrics(data) {
             const metrics = {
                 totalSessions: data.length,
-                completedSessions: data.filter(row => row.status?.toLowerCase() === 'completed').length,
-                scheduledSessions: data.filter(row => row.status?.toLowerCase() === 'scheduled').length,
+                completedSessions: data.filter(row => row.status && row.status.toLowerCase() === 'completed').length,
+                scheduledSessions: data.filter(row => row.status && row.status.toLowerCase() === 'scheduled').length,
                 sessionsByMonth: {},
                 sessionsByIndustry: {},
                 feedbackRatings: [],
