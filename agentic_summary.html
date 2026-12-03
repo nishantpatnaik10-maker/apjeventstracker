@@ -514,10 +514,21 @@
 
         // Calculate metrics from data
         function calculateMetrics(data) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
             const metrics = {
                 totalSessions: data.length,
-                completedSessions: data.filter(row => row.status && row.status.toLowerCase() === 'completed').length,
-                scheduledSessions: data.filter(row => row.status && row.status.toLowerCase() === 'scheduled').length,
+                completedSessions: data.filter(row => {
+                    if (!row.date) return false;
+                    const sessionDate = new Date(row.date);
+                    return sessionDate < today;
+                }).length,
+                scheduledSessions: data.filter(row => {
+                    if (!row.date) return false;
+                    const sessionDate = new Date(row.date);
+                    return sessionDate >= today;
+                }).length,
                 sessionsByMonth: {},
                 sessionsByIndustry: {},
                 feedbackRatings: [],
