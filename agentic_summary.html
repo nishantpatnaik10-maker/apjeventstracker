@@ -469,32 +469,13 @@
             }
         }
 
-        // Fetch feedback data from both sheets
+        // Fetch feedback data from State/Local sheet only
         async function fetchAllFeedback() {
-            const mainFeedbackUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID_MAIN}`;
             const stateFeedbackUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID_FEEDBACK}`;
-
             const allRatings = [];
 
             try {
-                // Fetch main sheet feedback
-                const mainResponse = await fetch(mainFeedbackUrl);
-                const mainCsv = await mainResponse.text();
-                await new Promise((resolve) => {
-                    Papa.parse(mainCsv, {
-                        header: true,
-                        complete: function(results) {
-                            results.data.forEach(row => {
-                                if (row.rating && !isNaN(parseFloat(row.rating))) {
-                                    allRatings.push(parseFloat(row.rating));
-                                }
-                            });
-                            resolve();
-                        }
-                    });
-                });
-
-                // Fetch State/Local feedback
+                // Fetch State/Local feedback (only source of ratings)
                 const stateResponse = await fetch(stateFeedbackUrl);
                 const stateCsv = await stateResponse.text();
                 await new Promise((resolve) => {
@@ -503,10 +484,14 @@
                         complete: function(results) {
                             results.data.forEach(row => {
                                 const ratingCol = 'How would you rate your session?';
-                                if (row[ratingCol] && !isNaN(parseFloat(row[ratingCol]))) {
-                                    allRatings.push(parseFloat(row[ratingCol]));
+                                if (row[ratingCol] && row[ratingCol].trim() && !isNaN(parseFloat(row[ratingCol]))) {
+                                    const rating = parseFloat(row[ratingCol]);
+                                    if (rating >= 0 && rating <= 5) { // Validate 5-point scale
+                                        allRatings.push(rating);
+                                    }
                                 }
                             });
+                            console.log(`Fetched ${allRatings.length} valid ratings from State/Local sheet`);
                             resolve();
                         }
                     });
@@ -609,6 +594,14 @@
                 const promoters = allFeedbackRatings.filter(r => r === 5).length;
                 const detractors = allFeedbackRatings.filter(r => r < 3).length;
                 combinedNps = ((promoters - detractors) / totalFeedback * 100).toFixed(1);
+            }
+
+            // Update feedback display with actual values
+            const npsStats = document.querySelectorAll('.nps-stat .value');
+            if (npsStats.length >= 2) {
+                npsStats[0].textContent = `${combinedAvgRating} / 5`;
+                npsStats[1].textContent = totalFeedback;
+                console.log(`Updated feedback: Rating=${combinedAvgRating}, Responses=${totalFeedback}`);
             }
 
             // Update metric cards with actual values
