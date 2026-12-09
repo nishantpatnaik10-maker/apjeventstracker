@@ -93,13 +93,29 @@
             border-radius: 12px;
             border: 1px solid #e0e0e0;
             position: relative;
-            height: 400px;
+            min-height: 450px;
+            display: flex;
+            flex-direction: column;
         }
 
         .chart-container h3 {
             margin-bottom: 20px;
             color: #0052CC;
             font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .chart-wrapper {
+            flex: 1;
+            position: relative;
+            min-height: 350px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chart-container canvas {
+            max-height: 100%;
         }
 
         .gauge-container {
@@ -177,6 +193,91 @@
             font-size: 12px;
         }
 
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 40px;
+            border-radius: 12px;
+            max-width: 700px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #0052CC;
+            font-size: 24px;
+            margin: 0;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .close-btn:hover {
+            color: #000;
+        }
+
+        .opportunities-list {
+            list-style: none;
+        }
+
+        .opportunities-list li {
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-left: 4px solid #0052CC;
+            border-radius: 4px;
+        }
+
+        .opportunities-list li strong {
+            color: #0052CC;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .opportunities-list li small {
+            color: #666;
+            display: block;
+        }
+
+        .clickable-segment {
+            cursor: pointer;
+        }
+
+        .clickable-segment:hover {
+            opacity: 0.8;
+        }
+
         @media (max-width: 1200px) {
             .charts-grid {
                 grid-template-columns: 1fr;
@@ -187,7 +288,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>APJ DemoX Events | Executive Report</h1>
+            <h1>APAC Experiences | Executive Report</h1>
             <p>Sessions delivered and participant feedback | GTM Onboarding excluded</p>
         </div>
 
@@ -210,22 +311,28 @@
 
             <!-- Charts -->
             <div class="charts-grid">
-                <!-- Delivery Stream Distribution -->
+                <!-- All Experiences Distribution -->
                 <div class="chart-container">
-                    <h3>Sessions by Delivery Stream</h3>
-                    <canvas id="deliveryStreamChart"></canvas>
+                    <h3>All Experiences by Type (Click to see opportunities)</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="deliveryStreamChart"></canvas>
+                    </div>
                 </div>
 
                 <!-- AI Assisted Development per Month -->
                 <div class="chart-container">
                     <h3>AI Assisted Development | Sessions per Month</h3>
-                    <canvas id="monthChart"></canvas>
+                    <div class="chart-wrapper">
+                        <canvas id="monthChart"></canvas>
+                    </div>
                 </div>
 
                 <!-- AI Assisted Development per Industry -->
                 <div class="chart-container">
                     <h3>AI Assisted Development | Sessions per Industry</h3>
-                    <canvas id="industryChart"></canvas>
+                    <div class="chart-wrapper">
+                        <canvas id="industryChart"></canvas>
+                    </div>
                 </div>
             </div>
 
@@ -259,6 +366,17 @@
             </div>
         </div>
 
+        <!-- Drill-down Modal -->
+        <div id="drilldownModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="modalTitle">Opportunities</h2>
+                    <button class="close-btn" onclick="closeDrilldown()">&times;</button>
+                </div>
+                <ul id="opportunitiesList" class="opportunities-list"></ul>
+            </div>
+        </div>
+
         <div class="footer">
             <p id="lastUpdated">Loading data...</p>
         </div>
@@ -282,6 +400,8 @@
         };
 
         let chartsCreated = false;
+        let sessionData = [];
+        let deliveryStreamChart = null;
 
         async function fetchSheetData() {
             const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID_MAIN}`;
@@ -375,8 +495,42 @@
             return metrics;
         }
 
+        function closeDrilldown() {
+            document.getElementById('drilldownModal').classList.remove('active');
+        }
+
+        function showDrilldown(segment) {
+            const opportunities = sessionData.filter(row => {
+                const name = row.name ? row.name.toLowerCase() : '';
+                let stream = 'Other';
+                if (name.includes('agentic') || name.includes('ai')) {
+                    stream = 'AI Assisted Development';
+                } else if (name.includes('hands-on') || name.includes('experience')) {
+                    stream = 'Hands-on Experiences';
+                } else if (name.includes('blueprint')) {
+                    stream = 'Blueprint Workshops';
+                }
+                return stream === segment;
+            });
+
+            const list = document.getElementById('opportunitiesList');
+            list.innerHTML = '';
+
+            opportunities.forEach(opp => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <strong>${opp.name || 'N/A'}</strong>
+                    <small>Date: ${opp.date || 'TBD'} | Industry: ${opp.industry || 'N/A'}</small>
+                `;
+                list.appendChild(li);
+            });
+
+            document.getElementById('modalTitle').textContent = `${segment} (${opportunities.length} sessions)`;
+            document.getElementById('drilldownModal').classList.add('active');
+        }
+
         async function loadData() {
-            const sessionData = await fetchSheetData();
+            sessionData = await fetchSheetData();
             const feedbackData = await fetchFeedbackData();
 
             // Calculate metrics
@@ -409,7 +563,7 @@
             const values = Object.values(data);
             const colors = [COLORS.purple, COLORS.blue, COLORS.cyan];
 
-            new Chart(ctx, {
+            const chart = new Chart(ctx, {
                 type: 'doughnut',
                 data: {
                     labels: labels,
@@ -423,6 +577,13 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    onClick: (event, activeElements) => {
+                        if (activeElements.length > 0) {
+                            const index = activeElements[0].index;
+                            const segment = labels[index];
+                            showDrilldown(segment);
+                        }
+                    },
                     plugins: {
                         legend: {
                             position: 'bottom',
@@ -431,6 +592,8 @@
                     }
                 }
             });
+
+            deliveryStreamChart = chart;
         }
 
         function createMonthChart(data) {
