@@ -389,9 +389,9 @@
 
         // GIDs for experience type sheets
         const SHEET_GIDS = {
-            'AI Assisted Agentic Development': '0',  // Will try to fetch by name
-            'Blueprint Workshops': '0',
-            'Hands on Experiences': '0'
+            'AI Assisted Agentic Development': '528281695',
+            'Blueprint Workshops': '1794575098',
+            'Hands on Experiences': '1948922536'
         };
 
         // Pega Colors
@@ -435,11 +435,10 @@
 
         async function fetchSheetData() {
             // Fetch data from all three experience type sheets
-            // Try GIDs: 0 (AI Assisted), 1 (Blueprint), 2 (Hands-on) or find them
             const sheetConfigs = [
-                { gid: '0', type: 'AI Assisted Agentic Development' },
-                { gid: '1', type: 'Blueprint Workshops' },
-                { gid: '2', type: 'Hands-on Experiences' }
+                { gid: SHEET_GIDS['AI Assisted Agentic Development'], type: 'AI Assisted Agentic Development' },
+                { gid: SHEET_GIDS['Blueprint Workshops'], type: 'Blueprint Workshops' },
+                { gid: SHEET_GIDS['Hands on Experiences'], type: 'Hands on Experiences' }
             ];
 
             const allData = [];
