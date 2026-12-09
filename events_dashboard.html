@@ -453,7 +453,7 @@
             const nameLower = name.toLowerCase().trim();
 
             // Pattern matching for each type (case-insensitive)
-            if (nameLower.includes('agentic')) {
+            if (nameLower.includes('agentic') || (nameLower.includes('ai') && nameLower.includes('assisted'))) {
                 return 'AI Assisted Agentic Development';
             }
             if (nameLower.includes('blueprint')) {
