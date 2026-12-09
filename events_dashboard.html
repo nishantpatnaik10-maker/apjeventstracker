@@ -452,14 +452,14 @@
             if (!name) return 'Other';
             const nameLower = name.toLowerCase().trim();
 
-            // Pattern matching for each type (case-insensitive)
-            if (nameLower.includes('agentic') || (nameLower.includes('ai') && nameLower.includes('assisted'))) {
+            // Check for each type with broad pattern matching
+            if (nameLower.includes('agentic') || nameLower.includes('ai assisted') || nameLower.includes('ai-assisted')) {
                 return 'AI Assisted Agentic Development';
             }
             if (nameLower.includes('blueprint')) {
                 return 'Blueprint Workshops';
             }
-            if (nameLower.includes('hands')) {
+            if (nameLower.includes('hands') || nameLower.includes('experience')) {
                 return 'Hands-on Experiences';
             }
             return 'Other';
