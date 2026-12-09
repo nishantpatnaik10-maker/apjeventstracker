@@ -319,9 +319,9 @@
                     </div>
                 </div>
 
-                <!-- AI Assisted Development per Month -->
+                <!-- Sessions by Month -->
                 <div class="chart-container">
-                    <h3>AI Assisted Development | Sessions per Month</h3>
+                    <h3>All Sessions | Grouped by Month</h3>
                     <div class="chart-wrapper">
                         <canvas id="monthChart"></canvas>
                     </div>
@@ -571,7 +571,7 @@
 
             // Create charts
             createDeliveryStreamChart(metrics.byDeliveryStream);
-            createMonthChart(metrics.byMonth);
+            createMonthChart();
             createIndustryChart(metrics.byIndustry);
             createNPSGauge(feedbackData, avgRating);
 
@@ -619,23 +619,65 @@
             deliveryStreamChart = chart;
         }
 
-        function createMonthChart(data) {
+        function createMonthChart() {
             const ctx = document.getElementById('monthChart').getContext('2d');
             const months = ['Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-            const values = months.map(m => data[m] || 0);
+
+            // Calculate sessions by month for each experience type
+            const monthlyByType = {
+                'AI Assisted Agentic Development': {},
+                'Blueprint Workshops': {},
+                'Hands on Experiences': {}
+            };
+
+            sessionData.forEach(row => {
+                if (row.date && row.type) {
+                    try {
+                        const date = new Date(row.date);
+                        const month = date.toLocaleString('default', { month: 'short' });
+                        if (monthlyByType[row.type]) {
+                            monthlyByType[row.type][month] = (monthlyByType[row.type][month] || 0) + 1;
+                        }
+                    } catch (e) {
+                        console.error('Date parse error:', e);
+                    }
+                }
+            });
+
+            const aiData = months.map(m => monthlyByType['AI Assisted Agentic Development'][m] || 0);
+            const blueprintData = months.map(m => monthlyByType['Blueprint Workshops'][m] || 0);
+            const handsOnData = months.map(m => monthlyByType['Hands on Experiences'][m] || 0);
 
             new Chart(ctx, {
                 type: 'bar',
                 data: {
                     labels: months,
-                    datasets: [{
-                        label: 'Sessions',
-                        data: values,
-                        backgroundColor: [COLORS.cyan, COLORS.cyan, COLORS.blue, COLORS.purple, COLORS.orange],
-                        borderColor: '#333',
-                        borderWidth: 1,
-                        borderRadius: 6
-                    }]
+                    datasets: [
+                        {
+                            label: 'AI Assisted Agentic Development',
+                            data: aiData,
+                            backgroundColor: COLORS.purple,
+                            borderColor: '#333',
+                            borderWidth: 1,
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Blueprint Workshops',
+                            data: blueprintData,
+                            backgroundColor: COLORS.blue,
+                            borderColor: '#333',
+                            borderWidth: 1,
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Hands-on Experiences',
+                            data: handsOnData,
+                            backgroundColor: COLORS.cyan,
+                            borderColor: '#333',
+                            borderWidth: 1,
+                            borderRadius: 6
+                        }
+                    ]
                 },
                 options: {
                     responsive: true,
@@ -644,7 +686,10 @@
                         y: { beginAtZero: true, max: 10 }
                     },
                     plugins: {
-                        legend: { display: false }
+                        legend: {
+                            position: 'bottom',
+                            labels: { font: { size: 12 } }
+                        }
                     }
                 }
             });
