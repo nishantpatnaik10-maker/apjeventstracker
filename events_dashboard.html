@@ -543,6 +543,9 @@
             // Calculate metrics
             const metrics = calculateMetrics(sessionData);
 
+            // Debug: Log classification breakdown
+            console.log('Session Classification Breakdown:', metrics.byDeliveryStream);
+
             // Update metric cards
             document.getElementById('totalSessions').textContent = metrics.total;
             document.getElementById('aiSessions').textContent = metrics.aiSessions;
