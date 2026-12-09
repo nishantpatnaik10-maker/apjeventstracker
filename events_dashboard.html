@@ -448,36 +448,52 @@
             }
         }
 
+        function getExperienceType(name) {
+            if (!name) return 'Other';
+            const nameLower = name.toLowerCase().trim();
+
+            // Pattern matching for each type (case-insensitive)
+            if (nameLower.includes('ai') && nameLower.includes('assisted') && nameLower.includes('agentic')) {
+                return 'AI Assisted Agentic Development';
+            }
+            if (nameLower.includes('blueprint')) {
+                return 'Blueprint Workshops';
+            }
+            if (nameLower.includes('hands')) {
+                return 'Hands-on Experiences';
+            }
+            return 'Other';
+        }
+
         function calculateMetrics(data) {
             const metrics = {
                 total: data.length,
                 byDeliveryStream: {},
                 aiSessions: 0,
                 byMonth: {},
+                byMonthAll: {},
                 byIndustry: {}
             };
 
             data.forEach(row => {
                 // Delivery stream classification
-                const name = row.name ? row.name.toLowerCase() : '';
-                let stream = 'Other';
-                if (name.includes('agentic') || name.includes('ai')) {
-                    stream = 'AI Assisted Development';
+                const stream = getExperienceType(row.name);
+
+                if (stream === 'AI Assisted Agentic Development') {
                     metrics.aiSessions++;
-                } else if (name.includes('hands-on') || name.includes('experience')) {
-                    stream = 'Hands-on Experiences';
-                } else if (name.includes('blueprint')) {
-                    stream = 'Blueprint Workshops';
                 }
 
                 metrics.byDeliveryStream[stream] = (metrics.byDeliveryStream[stream] || 0) + 1;
 
-                // By month
+                // By month - track all experiences
                 if (row.date) {
                     try {
                         const date = new Date(row.date);
                         const month = date.toLocaleString('default', { month: 'short' });
-                        if (stream === 'AI Assisted Development') {
+                        metrics.byMonthAll[month] = (metrics.byMonthAll[month] || 0) + 1;
+
+                        // Also track just AI Assisted for the specific chart
+                        if (stream === 'AI Assisted Agentic Development') {
                             metrics.byMonth[month] = (metrics.byMonth[month] || 0) + 1;
                         }
                     } catch (e) {
@@ -485,8 +501,8 @@
                     }
                 }
 
-                // By industry
-                if (row.industry && stream === 'AI Assisted Development') {
+                // By industry - for all experiences now
+                if (row.industry) {
                     const industry = row.industry.trim();
                     metrics.byIndustry[industry] = (metrics.byIndustry[industry] || 0) + 1;
                 }
@@ -501,16 +517,7 @@
 
         function showDrilldown(segment) {
             const opportunities = sessionData.filter(row => {
-                const name = row.name ? row.name.toLowerCase() : '';
-                let stream = 'Other';
-                if (name.includes('agentic') || name.includes('ai')) {
-                    stream = 'AI Assisted Development';
-                } else if (name.includes('hands-on') || name.includes('experience')) {
-                    stream = 'Hands-on Experiences';
-                } else if (name.includes('blueprint')) {
-                    stream = 'Blueprint Workshops';
-                }
-                return stream === segment;
+                return getExperienceType(row.name) === segment;
             });
 
             const list = document.getElementById('opportunitiesList');
