@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APJ DemoX Events | Executive Report</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a1e3e 0%, #1a3a5c 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0052CC 0%, #003d82 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #0052CC 0%, #003d82 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 82, 204, 0.2);
+        }
+
+        .metric-card .number {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .metric-card .label {
+            font-size: 14px;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .chart-container {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #e0e0e0;
+            position: relative;
+            height: 400px;
+        }
+
+        .chart-container h3 {
+            margin-bottom: 20px;
+            color: #0052CC;
+            font-size: 18px;
+        }
+
+        .gauge-container {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #e0e0e0;
+            text-align: center;
+            grid-column: 1 / -1;
+        }
+
+        .gauge-container h3 {
+            margin-bottom: 20px;
+            color: #0052CC;
+            font-size: 18px;
+        }
+
+        .gauge-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        .gauge-svg {
+            width: 300px;
+            height: 200px;
+        }
+
+        .gauge-info {
+            text-align: left;
+        }
+
+        .gauge-score {
+            font-size: 36px;
+            font-weight: 700;
+            color: #0052CC;
+            margin-bottom: 15px;
+        }
+
+        .gauge-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .gauge-legend {
+            display: flex;
+            gap: 30px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        .legend-box {
+            width: 16px;
+            height: 16px;
+            border-radius: 2px;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 20px 40px;
+            text-align: center;
+            border-top: 1px solid #e0e0e0;
+            color: #666;
+            font-size: 12px;
+        }
+
+        @media (max-width: 1200px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>APJ DemoX Events | Executive Report</h1>
+            <p>Sessions delivered and participant feedback | GTM Onboarding excluded</p>
+        </div>
+
+        <div class="content">
+            <!-- Metrics -->
+            <div class="metrics-grid">
+                <div class="metric-card" style="background: linear-gradient(135deg, #0052CC 0%, #003d82 100%);">
+                    <div class="number" id="totalSessions">0</div>
+                    <div class="label">Total Event Sessions<br><span style="font-size: 11px;">Across all delivery streams</span></div>
+                </div>
+                <div class="metric-card" style="background: linear-gradient(135deg, #6B2C91 0%, #4a1a5c 100%);">
+                    <div class="number" id="aiSessions">0</div>
+                    <div class="label">AI Assisted Development<br><span style="font-size: 11px;">61% of all sessions</span></div>
+                </div>
+                <div class="metric-card" style="background: linear-gradient(135deg, #00C7FD 0%, #0099cc 100%);">
+                    <div class="number" id="participantRating">0</div>
+                    <div class="label">Participant Rating<br><span style="font-size: 11px;">Out of 5</span></div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="charts-grid">
+                <!-- Delivery Stream Distribution -->
+                <div class="chart-container">
+                    <h3>Sessions by Delivery Stream</h3>
+                    <canvas id="deliveryStreamChart"></canvas>
+                </div>
+
+                <!-- AI Assisted Development per Month -->
+                <div class="chart-container">
+                    <h3>AI Assisted Development | Sessions per Month</h3>
+                    <canvas id="monthChart"></canvas>
+                </div>
+
+                <!-- AI Assisted Development per Industry -->
+                <div class="chart-container">
+                    <h3>AI Assisted Development | Sessions per Industry</h3>
+                    <canvas id="industryChart"></canvas>
+                </div>
+            </div>
+
+            <!-- NPS Gauge -->
+            <div class="gauge-container">
+                <h3>Participant Feedback | AI Assisted Development Program</h3>
+                <div class="gauge-wrapper">
+                    <div>
+                        <svg class="gauge-svg" id="npsGauge" viewBox="0 0 300 200"></svg>
+                    </div>
+                    <div class="gauge-info">
+                        <div class="gauge-score" id="npsScore">0/5</div>
+                        <div class="gauge-label" id="npsResponses">0 responses</div>
+                        <div class="gauge-label" id="npsMessage">Loading...</div>
+                    </div>
+                </div>
+                <div class="gauge-legend">
+                    <div class="legend-item">
+                        <div class="legend-box" style="background: #e74c3c;"></div>
+                        <span><strong>0-2:</strong> Poor</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-box" style="background: #f39c12;"></div>
+                        <span><strong>2-4:</strong> Moderate</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-box" style="background: #2ecc71;"></div>
+                        <span><strong>4-5:</strong> Good</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p id="lastUpdated">Loading data...</p>
+        </div>
+    </div>
+
+    <script>
+        const SHEET_ID = '1wpJSSYoHKKtzVN1e4X4b9pnrTNkVM0rMGBJubGh6xhk';
+        const SHEET_GID_MAIN = '528281695';
+        const SHEET_GID_FEEDBACK = '440092626';
+
+        // Pega Colors
+        const COLORS = {
+            blue: '#0052CC',
+            darkBlue: '#003d82',
+            purple: '#6B2C91',
+            cyan: '#00C7FD',
+            green: '#00A854',
+            orange: '#FF8C42',
+            red: '#E74C3C',
+            yellow: '#F39C12'
+        };
+
+        let chartsCreated = false;
+
+        async function fetchSheetData() {
+            const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID_MAIN}`;
+            try {
+                const response = await fetch(url);
+                const csv = await response.text();
+                return new Promise(resolve => {
+                    Papa.parse(csv, {
+                        header: true,
+                        complete: results => resolve(results.data.filter(row => row.name && row.name.trim()))
+                    });
+                });
+            } catch (error) {
+                console.error('Error fetching data:', error);
+                return [];
+            }
+        }
+
+        async function fetchFeedbackData() {
+            const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID_FEEDBACK}`;
+            try {
+                const response = await fetch(url);
+                const csv = await response.text();
+                const ratings = [];
+                return new Promise(resolve => {
+                    Papa.parse(csv, {
+                        header: true,
+                        complete: results => {
+                            results.data.forEach(row => {
+                                if (row['How would you rate your session?'] && !isNaN(parseFloat(row['How would you rate your session?']))) {
+                                    const rating = parseFloat(row['How would you rate your session?']);
+                                    if (rating >= 0 && rating <= 5) {
+                                        ratings.push(rating);
+                                    }
+                                }
+                            });
+                            resolve(ratings);
+                        }
+                    });
+                });
+            } catch (error) {
+                console.error('Error fetching feedback:', error);
+                return [];
+            }
+        }
+
+        function calculateMetrics(data) {
+            const metrics = {
+                total: data.length,
+                byDeliveryStream: {},
+                aiSessions: 0,
+                byMonth: {},
+                byIndustry: {}
+            };
+
+            data.forEach(row => {
+                // Delivery stream classification
+                const name = row.name ? row.name.toLowerCase() : '';
+                let stream = 'Other';
+                if (name.includes('agentic') || name.includes('ai')) {
+                    stream = 'AI Assisted Development';
+                    metrics.aiSessions++;
+                } else if (name.includes('hands-on') || name.includes('experience')) {
+                    stream = 'Hands-on Experiences';
+                } else if (name.includes('blueprint')) {
+                    stream = 'Blueprint Workshops';
+                }
+
+                metrics.byDeliveryStream[stream] = (metrics.byDeliveryStream[stream] || 0) + 1;
+
+                // By month
+                if (row.date) {
+                    try {
+                        const date = new Date(row.date);
+                        const month = date.toLocaleString('default', { month: 'short' });
+                        if (stream === 'AI Assisted Development') {
+                            metrics.byMonth[month] = (metrics.byMonth[month] || 0) + 1;
+                        }
+                    } catch (e) {
+                        console.error('Date parse error:', e);
+                    }
+                }
+
+                // By industry
+                if (row.industry && stream === 'AI Assisted Development') {
+                    const industry = row.industry.trim();
+                    metrics.byIndustry[industry] = (metrics.byIndustry[industry] || 0) + 1;
+                }
+            });
+
+            return metrics;
+        }
+
+        async function loadData() {
+            const sessionData = await fetchSheetData();
+            const feedbackData = await fetchFeedbackData();
+
+            // Calculate metrics
+            const metrics = calculateMetrics(sessionData);
+
+            // Update metric cards
+            document.getElementById('totalSessions').textContent = metrics.total;
+            document.getElementById('aiSessions').textContent = metrics.aiSessions;
+
+            // Calculate average rating
+            const avgRating = feedbackData.length > 0
+                ? (feedbackData.reduce((a, b) => a + b, 0) / feedbackData.length).toFixed(2)
+                : 0;
+            document.getElementById('participantRating').textContent = avgRating;
+
+            // Create charts
+            createDeliveryStreamChart(metrics.byDeliveryStream);
+            createMonthChart(metrics.byMonth);
+            createIndustryChart(metrics.byIndustry);
+            createNPSGauge(feedbackData, avgRating);
+
+            // Update timestamp
+            const timestamp = new Date().toLocaleString();
+            document.getElementById('lastUpdated').textContent = `Last updated: ${timestamp} | Data sourced from internal event management system`;
+        }
+
+        function createDeliveryStreamChart(data) {
+            const ctx = document.getElementById('deliveryStreamChart').getContext('2d');
+            const labels = Object.keys(data);
+            const values = Object.values(data);
+            const colors = [COLORS.purple, COLORS.blue, COLORS.cyan];
+
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: values,
+                        backgroundColor: colors.slice(0, labels.length),
+                        borderColor: 'white',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { font: { size: 12 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        function createMonthChart(data) {
+            const ctx = document.getElementById('monthChart').getContext('2d');
+            const months = ['Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const values = months.map(m => data[m] || 0);
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'Sessions',
+                        data: values,
+                        backgroundColor: [COLORS.cyan, COLORS.cyan, COLORS.blue, COLORS.purple, COLORS.orange],
+                        borderColor: '#333',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, max: 10 }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        function createIndustryChart(data) {
+            const ctx = document.getElementById('industryChart').getContext('2d');
+            const labels = Object.keys(data);
+            const values = Object.values(data);
+            const colors = [COLORS.purple, COLORS.blue, COLORS.cyan, COLORS.green];
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Sessions',
+                        data: values,
+                        backgroundColor: colors.slice(0, labels.length),
+                        borderColor: '#333',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        function createNPSGauge(ratings, avgRating) {
+            if (ratings.length === 0) {
+                document.getElementById('npsMessage').textContent = 'No feedback data available';
+                return;
+            }
+
+            // Calculate NPS (5-point scale: 5=promoter, 3-4=passive, 0-2=detractor)
+            const promoters = ratings.filter(r => r === 5).length;
+            const detractors = ratings.filter(r => r < 3).length;
+            const npsScore = Math.round(((promoters - detractors) / ratings.length) * 100);
+
+            document.getElementById('npsScore').textContent = `${avgRating}/5`;
+            document.getElementById('npsResponses').textContent = `${ratings.length} responses`;
+            document.getElementById('npsMessage').textContent = `NPS Score: ${npsScore}%`;
+
+            // Draw gauge
+            const svg = document.getElementById('npsGauge');
+            const cx = 150, cy = 100, radius = 80;
+
+            // Clear SVG
+            svg.innerHTML = '';
+
+            // Draw zones
+            const zones = [
+                { start: 180, end: 252, color: COLORS.red },
+                { start: 252, end: 324, color: COLORS.yellow },
+                { start: 324, end: 360, color: COLORS.green }
+            ];
+
+            zones.forEach(zone => {
+                const startRad = (zone.start * Math.PI) / 180;
+                const endRad = (zone.end * Math.PI) / 180;
+                const x1 = cx + radius * Math.cos(startRad);
+                const y1 = cy + radius * Math.sin(startRad);
+                const x2 = cx + radius * Math.cos(endRad);
+                const y2 = cy + radius * Math.sin(endRad);
+
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', `M ${cx} ${cy} L ${x1} ${y1} A ${radius} ${radius} 0 0 1 ${x2} ${y2} Z`);
+                path.setAttribute('fill', zone.color);
+                path.setAttribute('opacity', '0.7');
+                svg.appendChild(path);
+            });
+
+            // Draw needle
+            const needleAngle = 180 + (avgRating / 5) * 180;
+            const needleRad = (needleAngle * Math.PI) / 180;
+            const needleX = cx + (radius - 10) * Math.cos(needleRad);
+            const needleY = cy + (radius - 10) * Math.sin(needleRad);
+
+            const needle = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            needle.setAttribute('x1', cx);
+            needle.setAttribute('y1', cy);
+            needle.setAttribute('x2', needleX);
+            needle.setAttribute('y2', needleY);
+            needle.setAttribute('stroke', COLORS.blue);
+            needle.setAttribute('stroke-width', '3');
+            svg.appendChild(needle);
+
+            const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            circle.setAttribute('cx', cx);
+            circle.setAttribute('cy', cy);
+            circle.setAttribute('r', '6');
+            circle.setAttribute('fill', COLORS.blue);
+            svg.appendChild(circle);
+        }
+
+        // Load data on page load
+        window.addEventListener('DOMContentLoaded', loadData);
+    </script>
+</body>
+</html>
