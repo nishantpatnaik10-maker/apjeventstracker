@@ -387,6 +387,13 @@
         const SHEET_GID_MAIN = '528281695';
         const SHEET_GID_FEEDBACK = '440092626';
 
+        // GIDs for experience type sheets
+        const SHEET_GIDS = {
+            'AI Assisted Agentic Development': '0',  // Will try to fetch by name
+            'Blueprint Workshops': '0',
+            'Hands on Experiences': '0'
+        };
+
         // Pega Colors
         const COLORS = {
             blue: '#0052CC',
@@ -403,21 +410,44 @@
         let sessionData = [];
         let deliveryStreamChart = null;
 
-        async function fetchSheetData() {
-            const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID_MAIN}`;
+        async function fetchSheetByGid(gid, experienceType) {
+            const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${gid}`;
             try {
                 const response = await fetch(url);
                 const csv = await response.text();
                 return new Promise(resolve => {
                     Papa.parse(csv, {
                         header: true,
-                        complete: results => resolve(results.data.filter(row => row.name && row.name.trim()))
+                        complete: results => {
+                            // Add experience type to each row
+                            const data = results.data
+                                .filter(row => row.name && row.name.trim())
+                                .map(row => ({...row, type: experienceType}));
+                            resolve(data);
+                        }
                     });
                 });
             } catch (error) {
-                console.error('Error fetching data:', error);
+                console.error(`Error fetching ${experienceType}:`, error);
                 return [];
             }
+        }
+
+        async function fetchSheetData() {
+            // Fetch data from all three experience type sheets
+            // Try GIDs: 0 (AI Assisted), 1 (Blueprint), 2 (Hands-on) or find them
+            const sheetConfigs = [
+                { gid: '0', type: 'AI Assisted Agentic Development' },
+                { gid: '1', type: 'Blueprint Workshops' },
+                { gid: '2', type: 'Hands-on Experiences' }
+            ];
+
+            const allData = [];
+            for (const config of sheetConfigs) {
+                const data = await fetchSheetByGid(config.gid, config.type);
+                allData.push(...data);
+            }
+            return allData;
         }
 
         async function fetchFeedbackData() {
@@ -448,22 +478,6 @@
             }
         }
 
-        function getExperienceType(name) {
-            if (!name) return 'Other';
-            const nameLower = name.toLowerCase().trim();
-
-            // Check for each type with broad pattern matching
-            if (nameLower.includes('agentic') || nameLower.includes('ai assisted') || nameLower.includes('ai-assisted')) {
-                return 'AI Assisted Agentic Development';
-            }
-            if (nameLower.includes('blueprint')) {
-                return 'Blueprint Workshops';
-            }
-            if (nameLower.includes('hands') || nameLower.includes('experience')) {
-                return 'Hands-on Experiences';
-            }
-            return 'Other';
-        }
 
         function calculateMetrics(data) {
             const metrics = {
@@ -476,8 +490,8 @@
             };
 
             data.forEach(row => {
-                // Delivery stream classification
-                const stream = getExperienceType(row.name);
+                // Use experience type from sheet
+                const stream = row.type || 'Other';
 
                 if (stream === 'AI Assisted Agentic Development') {
                     metrics.aiSessions++;
@@ -517,7 +531,7 @@
 
         function showDrilldown(segment) {
             const opportunities = sessionData.filter(row => {
-                return getExperienceType(row.name) === segment;
+                return row.type === segment;
             });
 
             const list = document.getElementById('opportunitiesList');
