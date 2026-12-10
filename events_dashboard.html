@@ -657,13 +657,23 @@
                                     date = new Date(parseInt(parts[2]), parseInt(parts[0]) - 1, parseInt(parts[1]));
                                 }
                             } else if (dateStr.includes('-')) {
-                                date = new Date(dateStr);
+                                // Parse YYYY-MM-DD format in local timezone (not UTC)
+                                const parts = dateStr.split('-');
+                                if (parts.length === 3) {
+                                    date = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+                                } else {
+                                    date = new Date(dateStr);
+                                }
                             } else {
                                 date = new Date(dateStr);
                             }
 
                             if (date && !isNaN(date.getTime())) {
                                 month = date.toLocaleString('default', { month: 'short' });
+                                // Debug: log September sessions
+                                if (month === 'Sep') {
+                                    console.log('September session:', row.name, 'Date:', dateStr, 'Parsed:', date.toDateString());
+                                }
                             } else {
                                 console.warn('Could not parse date:', dateStr, 'for session:', row.name);
                             }
