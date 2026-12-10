@@ -671,8 +671,10 @@
 
                             if (date && !isNaN(date.getTime())) {
                                 month = date.toLocaleString('default', { month: 'short' });
-                                // Debug: log all sessions with their parsed month
-                                console.log(`${row.name}: "${dateStr}" -> ${month}`);
+                                // Normalize to 3-letter abbreviation (Sept -> Sep, etc)
+                                if (month.length > 3) {
+                                    month = month.substring(0, 3);
+                                }
                             } else {
                                 console.warn('Could not parse date:', dateStr, 'for session:', row.name);
                             }
