@@ -383,6 +383,7 @@
 
         <div class="footer">
             <p id="lastUpdated">Loading data...</p>
+            <p id="debugInfo" style="display:none;"></p>
         </div>
     </div>
 
@@ -697,6 +698,12 @@
             console.log('Sessions without dates:', monthlyByType['AI Assisted Agentic Development']['Unknown'] || 0,
                         monthlyByType['Blueprint Workshops']['Unknown'] || 0,
                         monthlyByType['Hands on Experiences']['Unknown'] || 0);
+
+            // Update debug info element
+            document.getElementById('debugInfo').textContent =
+              'DEBUG: AI=' + JSON.stringify(monthlyByType['AI Assisted Agentic Development']) +
+              ' | BP=' + JSON.stringify(monthlyByType['Blueprint Workshops']) +
+              ' | HO=' + JSON.stringify(monthlyByType['Hands on Experiences']);
 
             const aiData = months.map(m => monthlyByType['AI Assisted Agentic Development'][m] || 0);
             const blueprintData = months.map(m => monthlyByType['Blueprint Workshops'][m] || 0);
