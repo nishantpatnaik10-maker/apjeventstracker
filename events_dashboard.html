@@ -423,10 +423,17 @@
                     Papa.parse(csv, {
                         header: true,
                         complete: results => {
-                            // Add experience type to each row
+                            // Add experience type to each row and normalize date field
                             const data = results.data
                                 .filter(row => row.name && row.name.trim())
-                                .map(row => ({...row, type: experienceType}));
+                                .map(row => {
+                                    // Normalize date field - check for both "date" and "to_date"
+                                    const normalizedRow = {...row, type: experienceType};
+                                    if (!normalizedRow.date && normalizedRow.to_date) {
+                                        normalizedRow.date = normalizedRow.to_date;
+                                    }
+                                    return normalizedRow;
+                                });
                             resolve(data);
                         }
                     });
