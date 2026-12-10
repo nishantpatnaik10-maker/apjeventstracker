@@ -635,31 +635,48 @@
             };
 
             sessionData.forEach(row => {
-                if (row.date && row.type) {
+                if (row.type) {
                     try {
-                        // Try multiple date parsing approaches
-                        let date;
-                        if (row.date.includes('/')) {
-                            // Handle MM/DD/YYYY format
-                            const parts = row.date.split('/');
-                            date = new Date(parts[2], parseInt(parts[0]) - 1, parts[1]);
+                        let month = 'Unknown';
+
+                        if (row.date && row.date.trim()) {
+                            const dateStr = row.date.trim();
+                            let date;
+
+                            // Try multiple date parsing approaches
+                            if (dateStr.includes('/')) {
+                                const parts = dateStr.split('/');
+                                if (parts.length === 3) {
+                                    date = new Date(parseInt(parts[2]), parseInt(parts[0]) - 1, parseInt(parts[1]));
+                                }
+                            } else if (dateStr.includes('-')) {
+                                date = new Date(dateStr);
+                            } else {
+                                date = new Date(dateStr);
+                            }
+
+                            if (date && !isNaN(date.getTime())) {
+                                month = date.toLocaleString('default', { month: 'short' });
+                            } else {
+                                console.warn('Could not parse date:', dateStr, 'for session:', row.name);
+                            }
                         } else {
-                            date = new Date(row.date);
+                            console.warn('Missing date for session:', row.name, 'Type:', row.type);
                         }
 
-                        if (!isNaN(date.getTime())) {
-                            const month = date.toLocaleString('default', { month: 'short' });
-                            if (monthlyByType[row.type]) {
-                                monthlyByType[row.type][month] = (monthlyByType[row.type][month] || 0) + 1;
-                            }
+                        if (monthlyByType[row.type]) {
+                            monthlyByType[row.type][month] = (monthlyByType[row.type][month] || 0) + 1;
                         }
                     } catch (e) {
-                        console.error('Date parse error for:', row.date, e);
+                        console.error('Error processing row:', row.name, e);
                     }
                 }
             });
 
             console.log('Monthly breakdown:', monthlyByType);
+            console.log('Sessions without dates:', monthlyByType['AI Assisted Agentic Development']['Unknown'] || 0,
+                        monthlyByType['Blueprint Workshops']['Unknown'] || 0,
+                        monthlyByType['Hands on Experiences']['Unknown'] || 0);
 
             const aiData = months.map(m => monthlyByType['AI Assisted Agentic Development'][m] || 0);
             const blueprintData = months.map(m => monthlyByType['Blueprint Workshops'][m] || 0);
