@@ -82,9 +82,13 @@
 
         .charts-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            grid-template-columns: repeat(3, 1fr);
             gap: 30px;
             margin-bottom: 40px;
+        }
+
+        .gauge-and-legend {
+            grid-column: 1 / -1;
         }
 
         .chart-container {
@@ -633,16 +637,29 @@
             sessionData.forEach(row => {
                 if (row.date && row.type) {
                     try {
-                        const date = new Date(row.date);
-                        const month = date.toLocaleString('default', { month: 'short' });
-                        if (monthlyByType[row.type]) {
-                            monthlyByType[row.type][month] = (monthlyByType[row.type][month] || 0) + 1;
+                        // Try multiple date parsing approaches
+                        let date;
+                        if (row.date.includes('/')) {
+                            // Handle MM/DD/YYYY format
+                            const parts = row.date.split('/');
+                            date = new Date(parts[2], parseInt(parts[0]) - 1, parts[1]);
+                        } else {
+                            date = new Date(row.date);
+                        }
+
+                        if (!isNaN(date.getTime())) {
+                            const month = date.toLocaleString('default', { month: 'short' });
+                            if (monthlyByType[row.type]) {
+                                monthlyByType[row.type][month] = (monthlyByType[row.type][month] || 0) + 1;
+                            }
                         }
                     } catch (e) {
-                        console.error('Date parse error:', e);
+                        console.error('Date parse error for:', row.date, e);
                     }
                 }
             });
+
+            console.log('Monthly breakdown:', monthlyByType);
 
             const aiData = months.map(m => monthlyByType['AI Assisted Agentic Development'][m] || 0);
             const blueprintData = months.map(m => monthlyByType['Blueprint Workshops'][m] || 0);
